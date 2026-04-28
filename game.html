@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Math Game</title>
+</head>
+
+<body style="text-align:center; font-family:sans-serif; background:#f0f8ff;">
+
+<h2 id="question"></h2>
+
+<p id="score">Score: 0</p>
+<p id="highscore">High Score: 0</p>
+<p id="timer">Time: 10</p>
+
+<input type="number" id="answer" placeholder="Enter answer">
+
+<br><br>
+
+<button onclick="check()">Submit</button>
+
+<p id="result"></p>
+
+<script>
+let a, b, op, correctAnswer;
+let score = 0;
+let highScore = localStorage.getItem("highScore") || 0;
+let time = 10;
+let timer;
+
+document.getElementById("highscore").innerText = "High Score: " + highScore;
+
+function newQuestion() {
+  clearInterval(timer);
+
+  let ops = ["+", "-", "*"];
+  op = ops[Math.floor(Math.random()*ops.length)];
+
+  a = Math.floor(Math.random()*20);
+  b = Math.floor(Math.random()*20);
+
+  if(op == "+") correctAnswer = a + b;
+  if(op == "-") correctAnswer = a - b;
+  if(op == "*") correctAnswer = a * b;
+
+  document.getElementById("question").innerText = a + " " + op + " " + b + " = ?";
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
+
+  startTimer();
+}
+
+function check(){
+  let user = document.getElementById("answer").value;
+
+  if(user == correctAnswer){
+    score++;
+    document.body.style.background = "#90ee90"; // green
+    document.getElementById("result").innerText = "Correct!";
+  } else {
+    document.body.style.background = "#ff7f7f"; // red
+    document.getElementById("result").innerText = "Wrong!";
+  }
+
+  document.getElementById("score").innerText = "Score: " + score;
+
+  if(score > highScore){
+    highScore = score;
+    localStorage.setItem("highScore", highScore);
+    document.getElementById("highscore").innerText = "High Score: " + highScore;
+  }
+
+  setTimeout(()=>{
+    document.body.style.background = "#f0f8ff";
+    newQuestion();
+  }, 1000);
+}
+
+function startTimer(){
+  time = 20;
+  document.getElementById("timer").innerText = "Time: " + time;
+
+  timer = setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time;
+
+    if(time == 0){
+      clearInterval(timer);
+      document.getElementById("result").innerText = "Time Up!";
+      setTimeout(newQuestion, 1000);
+    }
+  },1000);
+}
+
+newQuestion();
+</script>
+
+</body>
+</html>
